@@ -29,7 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TrendingDown
-import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,13 +51,22 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.currencyconverterapp.data.repository.SavedCurrencyItem
+import com.example.currencyconverterapp.presentataion.components.FxEmptyState
+import com.example.currencyconverterapp.presentataion.components.FxScreenContainer
+import com.example.currencyconverterapp.presentataion.components.FxScreenHeader
 import com.example.currencyconverterapp.presentataion.components.FxStaggeredEntrance
 import com.example.currencyconverterapp.presentataion.components.fxLazyItemEntrance
 import com.example.currencyconverterapp.presentataion.components.fxPressScale
+import com.example.currencyconverterapp.presentataion.components.rememberFxDimens
 import com.example.currencyconverterapp.ui.theme.FxBackground
 import com.example.currencyconverterapp.ui.theme.FxCardBorder
+import com.example.currencyconverterapp.ui.theme.FxChipBg
+import com.example.currencyconverterapp.ui.theme.FxError
 import com.example.currencyconverterapp.ui.theme.FxGold
 import com.example.currencyconverterapp.ui.theme.FxGoldLight
+import com.example.currencyconverterapp.ui.theme.FxIconButtonBg
+import com.example.currencyconverterapp.ui.theme.FxBodyFont
+import com.example.currencyconverterapp.ui.theme.FxMonoFont
 import com.example.currencyconverterapp.ui.theme.FxNavy
 import com.example.currencyconverterapp.ui.theme.FxSuccess
 import com.example.currencyconverterapp.ui.theme.FxSurface
@@ -66,82 +75,70 @@ import com.example.currencyconverterapp.ui.theme.FxTextSecondary
 
 import com.example.currencyconverterapp.viewmodel.FxViewModel
 
-private val FxError = Color(0xFFE74C3C)
-
-private val bodyFont = FontFamily.SansSerif
-private val monoFont = FontFamily.Monospace
-
 @Composable
 @Suppress("UNUSED_PARAMETER")
 fun Saved(navController: NavController, viewModel: FxViewModel) {
-    val dimens = rememberSavedDimens()
+    val dimens = rememberFxDimens()
+    val savedDimens = rememberSavedDimens()
     val fxState by viewModel.state.collectAsStateWithLifecycle()
+    val isDarkMode by viewModel.isDarkMode.collectAsStateWithLifecycle()
     val savedCurrencies = remember(fxState.usdRates, fxState.savedCurrencyCodes) {
         viewModel.getSavedItems()
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FxBackground)
-            .statusBarsPadding(),
-        contentPadding = PaddingValues(
-            start = dimens.horizontalPadding,
-            end = dimens.horizontalPadding,
-            top = dimens.horizontalPadding,
-            bottom = dimens.horizontalPadding
-        ),
-        horizontalArrangement = Arrangement.spacedBy(dimens.gridSpacing),
-        verticalArrangement = Arrangement.spacedBy(dimens.gridSpacing)
-    ) {
-        item(span = { GridItemSpan(2) }) {
-            FxStaggeredEntrance(index = 0) {
-                Text(
-                    text = "Saved Currencies",
-                    fontSize = dimens.titleSize,
-                    fontWeight = FontWeight.Bold,
-                    color = FxNavy,
-                    fontFamily = bodyFont,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        item(span = { GridItemSpan(2) }) {
-            FxStaggeredEntrance(index = 1) {
-                Text(
-                    text = "${savedCurrencies.size} saved • rates vs USD",
-                    fontSize = dimens.subtitleSize,
-                    color = FxTextSecondary,
-                    fontFamily = monoFont,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        item(span = { GridItemSpan(2) }) {
-            Spacer(modifier = Modifier.height(if (dimens.compact) 2.dp else 4.dp))
-        }
-        item(span = { GridItemSpan(2) }) {
-            FxStaggeredEntrance(index = 2) {
-                SavedHintBanner(dimens = dimens)
-            }
-        }
-        item(span = { GridItemSpan(2) }) {
-            Spacer(modifier = Modifier.height(if (dimens.compact) 2.dp else 4.dp))
-        }
-        itemsIndexed(savedCurrencies, key = { _, item -> item.id }) { index, item ->
-            SavedCurrencyCard(
-                item = item,
-                dimens = dimens,
-                modifier = Modifier
-                    .animateItem()
-                    .fxLazyItemEntrance(index),
-                onRemove = {
-                    viewModel.removeSavedCurrency(item.currencyCode)
+    FxScreenContainer(dimens = dimens) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(dimens.gridColumns),
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(
+                start = dimens.horizontalPadding,
+                end = dimens.horizontalPadding,
+                top = dimens.horizontalPadding,
+                bottom = dimens.horizontalPadding
+            ),
+            horizontalArrangement = Arrangement.spacedBy(savedDimens.gridSpacing),
+            verticalArrangement = Arrangement.spacedBy(savedDimens.gridSpacing)
+        ) {
+            item(span = { GridItemSpan(dimens.gridColumns) }) {
+                FxStaggeredEntrance(index = 0) {
+                    FxScreenHeader(
+                        title = "Saved Currencies",
+                        subtitle = "${savedCurrencies.size} saved • rates vs USD",
+                        dimens = dimens,
+                        isDarkMode = isDarkMode,
+                        onToggleTheme = { viewModel.toggleDarkMode() }
+                    )
                 }
-            )
+            }
+            if (savedCurrencies.isEmpty()) {
+                item(span = { GridItemSpan(dimens.gridColumns) }) {
+                    FxEmptyState(
+                        icon = Icons.Default.Star,
+                        title = "No saved currencies",
+                        subtitle = "Tap the star on Convert to save your favorites",
+                        dimens = dimens
+                    )
+                }
+            } else {
+                item(span = { GridItemSpan(dimens.gridColumns) }) {
+                    FxStaggeredEntrance(index = 1) {
+                        SavedHintBanner(dimens = savedDimens)
+                    }
+                }
+                itemsIndexed(savedCurrencies, key = { _, item -> item.id }) { index, item ->
+                    SavedCurrencyCard(
+                        item = item,
+                        dimens = savedDimens,
+                        cardElevation = dimens.cardElevation,
+                        modifier = Modifier
+                            .animateItem()
+                            .fxLazyItemEntrance(index),
+                        onRemove = {
+                            viewModel.removeSavedCurrency(item.currencyCode)
+                        }
+                    )
+                }
+            }
         }
     }
 }
@@ -162,7 +159,7 @@ private fun SavedHintBanner(dimens: SavedDimens) {
                 modifier = Modifier
                     .size(dimens.bannerCloseSize)
                     .clip(CircleShape)
-                    .background(Color(0xFFE8ECF1)),
+                    .background(FxChipBg),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -203,7 +200,7 @@ private fun SavedHintBanner(dimens: SavedDimens) {
             fontSize = dimens.bannerTextSize,
             lineHeight = dimens.bannerTextSize,
             color = FxTextSecondary,
-            fontFamily = bodyFont,
+            fontFamily = FxBodyFont,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Clip,
@@ -216,6 +213,7 @@ private fun SavedHintBanner(dimens: SavedDimens) {
 private fun SavedCurrencyCard(
     item: SavedCurrencyItem,
     dimens: SavedDimens,
+    cardElevation: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
     onRemove: () -> Unit
 ) {
@@ -233,7 +231,7 @@ private fun SavedCurrencyCard(
             .defaultMinSize(minHeight = dimens.cardMinHeight),
         shape = RoundedCornerShape(dimens.cardRadius),
         color = FxSurface,
-        shadowElevation = 3.dp,
+        shadowElevation = cardElevation,
         border = androidx.compose.foundation.BorderStroke(1.dp, FxCardBorder)
     ) {
         Box(modifier = Modifier.defaultMinSize(minHeight = dimens.cardMinHeight)) {
@@ -263,7 +261,7 @@ private fun SavedCurrencyCard(
                             fontSize = dimens.countryCodeSize,
                             fontWeight = FontWeight.SemiBold,
                             color = FxNavy,
-                            fontFamily = bodyFont,
+                            fontFamily = FxBodyFont,
                             maxLines = 1
                         )
                         Spacer(modifier = Modifier.width(if (dimens.compact) 4.dp else 6.dp))
@@ -273,7 +271,7 @@ private fun SavedCurrencyCard(
                                 fontSize = dimens.currencyCodeSize,
                                 fontWeight = FontWeight.Bold,
                                 color = FxNavy,
-                                fontFamily = bodyFont,
+                                fontFamily = FxBodyFont,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -281,7 +279,7 @@ private fun SavedCurrencyCard(
                                 text = item.regionName,
                                 fontSize = dimens.regionNameSize,
                                 color = FxTextSecondary,
-                                fontFamily = bodyFont,
+                                fontFamily = FxBodyFont,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -293,7 +291,7 @@ private fun SavedCurrencyCard(
                             .size(dimens.removeButtonSize)
                             .fxPressScale(removeInteraction, pressedScale = 0.85f)
                             .clip(CircleShape)
-                            .background(Color(0xFFF0F2F5))
+                            .background(FxIconButtonBg)
                             .clickable(
                                 interactionSource = removeInteraction,
                                 indication = null,
@@ -317,7 +315,7 @@ private fun SavedCurrencyCard(
                     fontSize = dimens.rateSize,
                     fontWeight = FontWeight.Bold,
                     color = FxNavy,
-                    fontFamily = monoFont,
+                    fontFamily = FxMonoFont,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     softWrap = false,
@@ -328,7 +326,7 @@ private fun SavedCurrencyCard(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = if (isPositive) Icons.Outlined.ShowChart else Icons.Default.TrendingDown,
+                        imageVector = if (isPositive) Icons.Default.TrendingUp else Icons.Default.TrendingDown,
                         contentDescription = null,
                         tint = changeColor,
                         modifier = Modifier.size(dimens.trendIconSize)
@@ -339,7 +337,7 @@ private fun SavedCurrencyCard(
                         fontSize = dimens.changeSize,
                         fontWeight = FontWeight.Bold,
                         color = changeColor,
-                        fontFamily = bodyFont,
+                        fontFamily = FxBodyFont,
                         maxLines = 1
                     )
                 }

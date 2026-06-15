@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -41,11 +40,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.TrendingDown
@@ -79,18 +75,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import com.example.currencyconverterapp.data.model.CurrencyInfo
 import com.example.currencyconverterapp.presentataion.components.CurrencyPickerSheet
 import com.example.currencyconverterapp.presentataion.components.CurrencyPickerTarget
+import com.example.currencyconverterapp.presentataion.components.FxBrandBar
+import com.example.currencyconverterapp.presentataion.components.FxScreenContainer
 import com.example.currencyconverterapp.presentataion.components.FxStaggeredEntrance
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.currencyconverterapp.data.model.CurrencyInfo
+import com.example.currencyconverterapp.presentataion.components.rememberFxDimens
 import com.example.currencyconverterapp.presentataion.navigation.Screens
-import com.example.currencyconverterapp.viewmodel.FxViewModel
-import androidx.navigation.NavController
-import com.example.currencyconverterapp.ui.theme.FxBackground
+import com.example.currencyconverterapp.ui.theme.FxBodyFont
 import com.example.currencyconverterapp.ui.theme.FxBrandNavy
 import com.example.currencyconverterapp.ui.theme.FxCardBorder
 import com.example.currencyconverterapp.ui.theme.FxDivider
+import com.example.currencyconverterapp.ui.theme.FxError
 import com.example.currencyconverterapp.ui.theme.FxGold
 import com.example.currencyconverterapp.ui.theme.FxInputBg
 import com.example.currencyconverterapp.ui.theme.FxNavy
@@ -102,6 +101,7 @@ import com.example.currencyconverterapp.ui.theme.FxSurface
 import com.example.currencyconverterapp.ui.theme.FxSwapGlow
 import com.example.currencyconverterapp.ui.theme.FxTextMuted
 import com.example.currencyconverterapp.ui.theme.FxTextSecondary
+import com.example.currencyconverterapp.viewmodel.FxViewModel
 import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -113,16 +113,12 @@ import java.util.Locale
 // ─────────────────────────────────────────────
 
 private val amountFont = FontFamily.Monospace
-private val bodyFont = FontFamily.SansSerif
-
-// ─────────────────────────────────────────────
-// Root screen
-// ─────────────────────────────────────────────
 
 @Composable
 @Suppress("UNUSED_PARAMETER")
 fun Convert(navController: NavController, viewModel: FxViewModel) {
     val dimens = rememberConvertDimens()
+    val fxDimens = rememberFxDimens()
     val fxState by viewModel.state.collectAsStateWithLifecycle()
     val isDarkMode by viewModel.isDarkMode.collectAsStateWithLifecycle()
 
@@ -179,22 +175,21 @@ fun Convert(navController: NavController, viewModel: FxViewModel) {
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FxBackground)
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = dimens.horizontalPadding)
-            .padding(top = 12.dp, bottom = 24.dp)
-    ) {
-        FxStaggeredEntrance(index = 0) {
-            FxTopBar(
-                dimens = dimens,
-                isDarkMode = isDarkMode,
-                onToggleTheme = { viewModel.toggleDarkMode() }
-            )
-        }
+    FxScreenContainer(dimens = fxDimens) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = dimens.horizontalPadding)
+                .padding(top = 12.dp, bottom = 24.dp)
+        ) {
+            FxStaggeredEntrance(index = 0) {
+                FxBrandBar(
+                    dimens = fxDimens,
+                    isDarkMode = isDarkMode,
+                    onToggleTheme = { viewModel.toggleDarkMode() }
+                )
+            }
         Spacer(modifier = Modifier.height(if (dimens.compact) 14.dp else 18.dp))
         FxStaggeredEntrance(index = 1) {
             HeaderSection(
@@ -210,8 +205,8 @@ fun Convert(navController: NavController, viewModel: FxViewModel) {
                 Text(
                     text = fxState.error ?: "",
                     fontSize = dimens.subtitleSize,
-                    color = Color(0xFFE74C3C),
-                    fontFamily = bodyFont
+                    color = FxError,
+                    fontFamily = FxBodyFont
                 )
             }
         }
@@ -287,88 +282,6 @@ fun Convert(navController: NavController, viewModel: FxViewModel) {
             )
         }
     }
-}
-
-// ─────────────────────────────────────────────
-// Top Bar
-// ─────────────────────────────────────────────
-
-@Composable
-private fun FxTopBar(
-    dimens: ConvertDimens,
-    isDarkMode: Boolean,
-    onToggleTheme: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(dimens.logoSize)
-                    .shadow(3.dp, RoundedCornerShape(10.dp))
-                    .background(FxBrandNavy, RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Shield,
-                    contentDescription = "FXPro Logo",
-                    tint = Color.White,
-                    modifier = Modifier.size(dimens.logoSize * 0.55f)
-                )
-            }
-            Spacer(modifier = Modifier.width(10.dp))
-            Column {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(
-                        text = "FX",
-                        fontSize = dimens.brandSize,
-                        fontWeight = FontWeight.Bold,
-                        color = FxNavy,
-                        fontFamily = bodyFont
-                    )
-                    Text(
-                        text = "Pro",
-                        fontSize = dimens.brandSize,
-                        fontWeight = FontWeight.Bold,
-                        color = FxGold,
-                        fontFamily = bodyFont
-                    )
-                }
-                Text(
-                    text = "LIVE RATES",
-                    fontSize = 8.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = FxTextMuted,
-                    letterSpacing = 1.sp,
-                    fontFamily = bodyFont
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .size(if (dimens.compact) 34.dp else 36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(FxInputBg, RoundedCornerShape(10.dp))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onToggleTheme
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = if (isDarkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
-                contentDescription = if (isDarkMode) "Switch to light mode" else "Switch to dark mode",
-                tint = FxGold,
-                modifier = Modifier.size(18.dp)
-            )
-        }
     }
 }
 
@@ -377,7 +290,7 @@ private fun FxTopBar(
 // ─────────────────────────────────────────────
 
 @Composable
-private fun HeaderSection(
+ fun HeaderSection(
     dimens: ConvertDimens,
     liveTime: String,
     isRefreshing: Boolean,
@@ -402,7 +315,7 @@ private fun HeaderSection(
                 fontWeight = FontWeight.Bold,
                 color = FxNavy,
                 lineHeight = dimens.titleLineHeight,
-                fontFamily = bodyFont,
+                fontFamily = FxBodyFont,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -435,7 +348,7 @@ private fun HeaderSection(
                     fontWeight = FontWeight.Bold,
                     color = FxGold,
                     letterSpacing = 0.6.sp,
-                    fontFamily = bodyFont
+                    fontFamily = FxBodyFont
                 )
             }
         }
@@ -444,7 +357,7 @@ private fun HeaderSection(
             text = "Live • $liveTime",
             fontSize = dimens.subtitleSize,
             color = FxTextSecondary,
-            fontFamily = bodyFont
+            fontFamily = FxBodyFont
         )
     }
 }
@@ -454,7 +367,7 @@ private fun HeaderSection(
 // ─────────────────────────────────────────────
 
 @Composable
-private fun LiveRateBanner(
+ fun LiveRateBanner(
     dimens: ConvertDimens,
     fromCode: String,
     toCode: String,
@@ -501,7 +414,7 @@ private fun LiveRateBanner(
                 color = FxNavy,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontFamily = bodyFont
+                fontFamily = FxBodyFont
             )
             Spacer(modifier = Modifier.width(6.dp))
             Row(
@@ -509,7 +422,7 @@ private fun LiveRateBanner(
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 val isPositive = changePercent >= 0
-                val changeColor = if (isPositive) FxSuccess else Color(0xFFE74C3C)
+                val changeColor = if (isPositive) FxSuccess else FxError
                 Icon(
                     imageVector = if (isPositive) Icons.Default.TrendingUp else Icons.Default.TrendingDown,
                     contentDescription = null,
@@ -522,7 +435,7 @@ private fun LiveRateBanner(
                     fontWeight = FontWeight.Bold,
                     color = changeColor,
                     maxLines = 1,
-                    fontFamily = bodyFont
+                    fontFamily = FxBodyFont
                 )
             }
         }
@@ -534,7 +447,7 @@ private fun LiveRateBanner(
 // ─────────────────────────────────────────────
 
 @Composable
-private fun ConversionCard(
+ fun ConversionCard(
     dimens: ConvertDimens,
     fromCurrency: CurrencyInfo,
     toCurrency: CurrencyInfo,
@@ -642,7 +555,7 @@ private fun ConversionCard(
 // ─────────────────────────────────────────────
 
 @Composable
-private fun SwapDivider(
+ fun SwapDivider(
     dimens: ConvertDimens,
     rotation: Float,
     onClick: () -> Unit
@@ -679,7 +592,7 @@ private fun SwapDivider(
 // ─────────────────────────────────────────────
 
 @Composable
-private fun CurrencySection(
+fun CurrencySection(
     dimens: ConvertDimens,
     label: String,
     currency: CurrencyInfo,
@@ -699,7 +612,7 @@ private fun CurrencySection(
                 fontWeight = FontWeight.Medium,
                 color = FxTextMuted,
                 letterSpacing = 1.2.sp,
-                fontFamily = bodyFont
+                fontFamily = FxBodyFont
             )
             Icon(
                 imageVector = Icons.Default.Star,
@@ -737,7 +650,7 @@ private fun CurrencySection(
                     fontWeight = FontWeight.Bold,
                     color = FxNavy,
                     maxLines = 1,
-                    fontFamily = bodyFont
+                    fontFamily = FxBodyFont
                 )
                 Text(
                     text = currency.name,
@@ -745,7 +658,7 @@ private fun CurrencySection(
                     color = FxTextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontFamily = bodyFont
+                    fontFamily = FxBodyFont
                 )
             }
             Icon(
@@ -763,7 +676,7 @@ private fun CurrencySection(
 // ─────────────────────────────────────────────
 
 @Composable
-private fun CountryBadge(dimens: ConvertDimens, code: String) {
+fun CountryBadge(dimens: ConvertDimens, code: String) {
     Box(
         modifier = Modifier
             .size(dimens.badgeSize)
@@ -776,7 +689,7 @@ private fun CountryBadge(dimens: ConvertDimens, code: String) {
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             color = FxNavy,
-            fontFamily = bodyFont
+            fontFamily = FxBodyFont
         )
     }
 }
@@ -786,7 +699,7 @@ private fun CountryBadge(dimens: ConvertDimens, code: String) {
 // ─────────────────────────────────────────────
 
 @Composable
-private fun AmountInputField(
+ fun AmountInputField(
     dimens: ConvertDimens,
     symbol: String,
     amountText: String,
@@ -806,13 +719,14 @@ private fun AmountInputField(
             fontSize = dimens.symbolSize,
             fontWeight = FontWeight.Bold,
             color = FxGold,
-            fontFamily = bodyFont
+            fontFamily = FxBodyFont
         )
+        Spacer(modifier = Modifier.width(8.dp))
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentAlignment = Alignment.CenterEnd
+            contentAlignment = Alignment.CenterStart
         ) {
             BasicTextField(
                 value = amountText,
@@ -823,7 +737,7 @@ private fun AmountInputField(
                     fontWeight = FontWeight.Bold,
                     color = FxNavy,
                     fontFamily = amountFont,
-                    textAlign = TextAlign.End
+                    textAlign = TextAlign.Start
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
@@ -831,7 +745,7 @@ private fun AmountInputField(
                 decorationBox = { innerTextField ->
                     Box(
                         modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterEnd
+                        contentAlignment = Alignment.CenterStart
                     ) { innerTextField() }
                 }
             )
@@ -876,7 +790,7 @@ private fun ConvertedAmountDisplay(
             fontWeight = FontWeight.Medium,
             color = FxTextMuted,
             letterSpacing = 1.sp,
-            fontFamily = bodyFont
+            fontFamily = FxBodyFont
         )
         Spacer(modifier = Modifier.height(6.dp))
         Row(
@@ -884,7 +798,7 @@ private fun ConvertedAmountDisplay(
                 .fillMaxWidth()
                 .height(if (dimens.compact) 34.dp else 38.dp),
             verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.End
+            horizontalArrangement = Arrangement.Start
         ) {
             if (amount != null) {
                 Text(
@@ -893,7 +807,7 @@ private fun ConvertedAmountDisplay(
                     fontWeight = FontWeight.Bold,
                     color = FxGold,
                     modifier = Modifier.padding(end = 4.dp, bottom = 1.dp),
-                    fontFamily = bodyFont
+                    fontFamily = FxBodyFont
                 )
             }
             Text(
@@ -904,7 +818,7 @@ private fun ConvertedAmountDisplay(
                 fontFamily = amountFont,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.End
+                textAlign = TextAlign.Start
             )
         }
     }
@@ -915,7 +829,7 @@ private fun ConvertedAmountDisplay(
 // ─────────────────────────────────────────────
 
 @Composable
-private fun SwapButton(
+ fun SwapButton(
     dimens: ConvertDimens,
     rotation: Float,
     onClick: () -> Unit,
@@ -982,7 +896,7 @@ private fun SwapButton(
 // ─────────────────────────────────────────────
 
 @Composable
-private fun QuickSelectSection(
+ fun QuickSelectSection(
     dimens: ConvertDimens,
     selectedAmount: Int,
     onSelect: (Int) -> Unit
@@ -1007,7 +921,7 @@ private fun QuickSelectSection(
                 fontWeight = FontWeight.Bold,
                 color = FxTextMuted,
                 letterSpacing = 1.sp,
-                fontFamily = bodyFont
+                fontFamily = FxBodyFont
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -1029,7 +943,7 @@ private fun QuickSelectSection(
 }
 
 @Composable
-private fun QuickSelectChip(
+ fun QuickSelectChip(
     dimens: ConvertDimens,
     label: String,
     selected: Boolean,
@@ -1073,7 +987,7 @@ private fun QuickSelectChip(
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = textColor,
             maxLines = 1,
-            fontFamily = bodyFont
+            fontFamily = FxBodyFont
         )
     }
 }
@@ -1130,7 +1044,7 @@ private fun ConvertButton(
                 letterSpacing = 0.4.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontFamily = bodyFont
+                fontFamily = FxBodyFont
             )
         }
     }
@@ -1140,7 +1054,7 @@ private fun ConvertButton(
 // Helpers
 // ─────────────────────────────────────────────
 
-private fun formatCurrency(value: Double): String {
+fun formatCurrency(value: Double): String {
     val formatter = NumberFormat.getNumberInstance(Locale.US) as DecimalFormat
     formatter.minimumFractionDigits = 2
     formatter.maximumFractionDigits = 2

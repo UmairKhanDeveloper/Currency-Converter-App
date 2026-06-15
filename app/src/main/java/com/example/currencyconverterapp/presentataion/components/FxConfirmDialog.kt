@@ -44,6 +44,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import com.example.currencyconverterapp.ui.theme.FxCardBorder
+import com.example.currencyconverterapp.ui.theme.FxError
+import com.example.currencyconverterapp.ui.theme.FxErrorBg
 import com.example.currencyconverterapp.ui.theme.FxInputBg
 import com.example.currencyconverterapp.ui.theme.FxNavy
 import com.example.currencyconverterapp.ui.theme.FxSurface
@@ -51,8 +53,6 @@ import com.example.currencyconverterapp.ui.theme.FxTextSecondary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val FxDanger = Color(0xFFE74C3C)
-private val FxDangerBg = Color(0xFFFDE8E8)
 private val bodyFont = FontFamily.SansSerif
 
 @Composable
@@ -156,13 +156,13 @@ fun FxConfirmDialog(
                         modifier = Modifier
                             .size(52.dp)
                             .clip(CircleShape)
-                            .background(FxDangerBg),
+                            .background(FxErrorBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = null,
-                            tint = FxDanger,
+                            tint = FxError,
                             modifier = Modifier.size(26.dp)
                         )
                     }
@@ -204,7 +204,7 @@ fun FxConfirmDialog(
                         )
                         FxDialogButton(
                             text = confirmText,
-                            background = FxDanger,
+                            background = FxError,
                             textColor = Color.White,
                             modifier = Modifier.weight(1f),
                             onClick = { animateOut(onConfirm) }

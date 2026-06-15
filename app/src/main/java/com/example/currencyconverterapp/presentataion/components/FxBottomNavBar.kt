@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,24 +34,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.currencyconverterapp.presentataion.navigation.Screens
+import com.example.currencyconverterapp.ui.theme.FxBodyFont
+import com.example.currencyconverterapp.ui.theme.FxCardBorder
 import com.example.currencyconverterapp.ui.theme.FxGold
 import com.example.currencyconverterapp.ui.theme.FxGoldLight
 import com.example.currencyconverterapp.ui.theme.FxNavInactive
 import com.example.currencyconverterapp.ui.theme.FxSurface
 
-private val BottomNavHeight = 75.dp
 private val NavIconCircleSize = 38.dp
 private val NavIconSize = 20.dp
-
 
 private data class NavItem(
     val screen: Screens,
@@ -69,6 +68,7 @@ private val navItems = listOf(
 fun FxBottomNavBar(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
+    dimens: FxDimens,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -76,12 +76,14 @@ fun FxBottomNavBar(
             .fillMaxWidth()
             .navigationBarsPadding(),
         shadowElevation = 8.dp,
-        color = FxSurface
+        color = FxSurface,
+        tonalElevation = 0.dp,
+        border = BorderStroke(1.dp, FxCardBorder)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(BottomNavHeight),
+                .height(dimens.navHeight),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -160,7 +162,7 @@ private fun FxNavItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = FxBodyFont,
                 modifier = Modifier.width(72.dp)
             )
         }

@@ -48,10 +48,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.currencyconverterapp.data.model.CurrencyInfo
+import com.example.currencyconverterapp.ui.theme.FxBodyFont
 import com.example.currencyconverterapp.ui.theme.FxCardBorder
+import com.example.currencyconverterapp.ui.theme.FxDragHandle
 import com.example.currencyconverterapp.ui.theme.FxGold
+import com.example.currencyconverterapp.ui.theme.FxIconButtonBg
 import com.example.currencyconverterapp.ui.theme.FxInputBg
 import com.example.currencyconverterapp.ui.theme.FxNavy
+import com.example.currencyconverterapp.ui.theme.FxSelectedBg
 import com.example.currencyconverterapp.ui.theme.FxSurface
 import com.example.currencyconverterapp.ui.theme.FxTextMuted
 import com.example.currencyconverterapp.ui.theme.FxTextSecondary
@@ -66,9 +70,7 @@ enum class CurrencyPickerTarget {
         }
 }
 
-private val PickerSelectedBg = Color(0xFFEEF2F7)
-private val PickerCloseBg = Color(0xFFF0F2F5)
-private val bodyFont = FontFamily.SansSerif
+private val bodyFont = FxBodyFont
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,7 +112,7 @@ fun CurrencyPickerSheet(
                     .width(40.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(Color(0xFFD8DEE6))
+                    .background(FxDragHandle)
             )
         }
     ) {
@@ -150,7 +152,7 @@ fun CurrencyPickerSheet(
                     modifier = Modifier
                         .size(if (compact) 34.dp else 36.dp)
                         .clip(CircleShape)
-                        .background(PickerCloseBg)
+                        .background(FxIconButtonBg)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -247,7 +249,7 @@ private fun CurrencyPickerSearchBar(
                     fontFamily = bodyFont
                 ),
                 singleLine = true,
-                cursorBrush = SolidColor(FxNavy)
+                cursorBrush = SolidColor(FxGold)
             )
         }
     }
@@ -267,7 +269,7 @@ private fun CurrencyPickerRow(
         .then(
             if (isSelected) {
                 Modifier
-                    .background(PickerSelectedBg)
+                    .background(FxSelectedBg)
                     .border(1.dp, FxGold.copy(alpha = 0.55f), shape)
             } else {
                 Modifier.background(FxSurface)

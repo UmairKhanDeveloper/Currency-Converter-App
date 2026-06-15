@@ -23,17 +23,24 @@ private val FxLightColorScheme = lightColorScheme(
     surface = Color.White,
     onSurface = Color(0xFF1A2B56),
     surfaceVariant = Color(0xFFEBF0F5),
-    onSurfaceVariant = Color(0xFF8B95A5)
+    onSurfaceVariant = Color(0xFF8B95A5),
+    error = Color(0xFFE74C3C),
+    onError = Color.White
 )
 
 private val FxDarkColorScheme = darkColorScheme(
     primary = Color(0xFFC5A059),
     onPrimary = Color(0xFF1A2B56),
     secondary = Color(0xFFC5A059),
+    onSecondary = Color(0xFF1A2B56),
     background = Color(0xFF0F1729),
     onBackground = Color(0xFFE8ECF1),
     surface = Color(0xFF1A2B48),
-    onSurface = Color(0xFFE8ECF1)
+    onSurface = Color(0xFFE8ECF1),
+    surfaceVariant = Color(0xFF1A2744),
+    onSurfaceVariant = Color(0xFF9AA8BC),
+    error = Color(0xFFE74C3C),
+    onError = Color.White
 )
 
 @Composable
@@ -49,7 +56,10 @@ fun CurrencyConverterAppTheme(
         SideEffect {
             val window = (view.context as Activity).window
             window.statusBarColor = palette.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            window.navigationBarColor = palette.surface.toArgb()
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            controller.isAppearanceLightNavigationBars = !darkTheme
         }
     }
 

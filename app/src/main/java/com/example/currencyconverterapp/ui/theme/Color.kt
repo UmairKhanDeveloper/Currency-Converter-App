@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 
 val FxGold = Color(0xFFC5A059)
 val FxSuccess = Color(0xFF2ECC71)
+val FxError = Color(0xFFE74C3C)
 
 data class FxPalette(
     val navy: Color,
@@ -24,6 +25,13 @@ data class FxPalette(
     val swapGlow: Color,
     val surface: Color,
     val brandNavy: Color,
+    val errorBg: Color,
+    val chipBg: Color,
+    val selectedBg: Color,
+    val dragHandle: Color,
+    val iconButtonBg: Color,
+    val scrim: Color,
+    val onBrand: Color,
 ) {
     companion object {
         val Light = FxPalette(
@@ -42,6 +50,13 @@ data class FxPalette(
             swapGlow = Color(0x40C5A059),
             surface = Color.White,
             brandNavy = Color(0xFF1A2B56),
+            errorBg = Color(0xFFFDE8E8),
+            chipBg = Color(0xFFF0F2F5),
+            selectedBg = Color(0xFFEEF2F7),
+            dragHandle = Color(0xFFD8DEE6),
+            iconButtonBg = Color(0xFFF0F2F5),
+            scrim = Color(0x66000000),
+            onBrand = Color.White,
         )
 
         val Dark = FxPalette(
@@ -59,7 +74,14 @@ data class FxPalette(
             successBorder = Color(0xFF1E4D35),
             swapGlow = Color(0x40C5A059),
             surface = Color(0xFF1A2B48),
-            brandNavy = Color(0xFF1A2B56),
+            brandNavy = Color(0xFF243B6B),
+            errorBg = Color(0xFF3D1A1A),
+            chipBg = Color(0xFF243352),
+            selectedBg = Color(0xFF243352),
+            dragHandle = Color(0xFF3D5270),
+            iconButtonBg = Color(0xFF243352),
+            scrim = Color(0x99000000),
+            onBrand = Color(0xFFE8ECF1),
         )
     }
 }
@@ -72,76 +94,67 @@ private val palette: FxPalette
     get() = LocalFxPalette.current
 
 val FxNavy: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.navy
+    @Composable @ReadOnlyComposable get() = palette.navy
 
 val FxBackground: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.background
+    @Composable @ReadOnlyComposable get() = palette.background
 
 val FxInputBg: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.inputBg
+    @Composable @ReadOnlyComposable get() = palette.inputBg
 
 val FxTextSecondary: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.textSecondary
+    @Composable @ReadOnlyComposable get() = palette.textSecondary
 
 val FxTextMuted: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.textMuted
+    @Composable @ReadOnlyComposable get() = palette.textMuted
 
 val FxCardBorder: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.cardBorder
+    @Composable @ReadOnlyComposable get() = palette.cardBorder
 
 val FxNavInactive: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.navInactive
+    @Composable @ReadOnlyComposable get() = palette.navInactive
 
 val FxGoldLight: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.goldLight
+    @Composable @ReadOnlyComposable get() = palette.goldLight
 
 val FxRefreshBorder: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.refreshBorder
+    @Composable @ReadOnlyComposable get() = palette.refreshBorder
 
 val FxDivider: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.divider
+    @Composable @ReadOnlyComposable get() = palette.divider
 
 val FxSuccessBg: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.successBg
+    @Composable @ReadOnlyComposable get() = palette.successBg
 
 val FxSuccessBorder: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.successBorder
+    @Composable @ReadOnlyComposable get() = palette.successBorder
 
 val FxSwapGlow: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.swapGlow
+    @Composable @ReadOnlyComposable get() = palette.swapGlow
 
 val FxSurface: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.surface
+    @Composable @ReadOnlyComposable get() = palette.surface
 
 val FxBrandNavy: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = palette.brandNavy
+    @Composable @ReadOnlyComposable get() = palette.brandNavy
+
+val FxErrorBg: Color
+    @Composable @ReadOnlyComposable get() = palette.errorBg
+
+val FxChipBg: Color
+    @Composable @ReadOnlyComposable get() = palette.chipBg
+
+val FxSelectedBg: Color
+    @Composable @ReadOnlyComposable get() = palette.selectedBg
+
+val FxDragHandle: Color
+    @Composable @ReadOnlyComposable get() = palette.dragHandle
+
+val FxIconButtonBg: Color
+    @Composable @ReadOnlyComposable get() = palette.iconButtonBg
+
+val FxScrim: Color
+    @Composable @ReadOnlyComposable get() = palette.scrim
+
+val FxOnBrand: Color
+    @Composable @ReadOnlyComposable get() = palette.onBrand

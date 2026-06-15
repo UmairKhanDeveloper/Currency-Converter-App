@@ -53,12 +53,19 @@ import androidx.navigation.NavController
 import com.example.currencyconverterapp.data.catalog.CurrencyCatalog
 import com.example.currencyconverterapp.data.model.ConversionRecord
 import com.example.currencyconverterapp.presentataion.components.FxConfirmDialog
+import com.example.currencyconverterapp.presentataion.components.FxEmptyState
+import com.example.currencyconverterapp.presentataion.components.FxScreenContainer
+import com.example.currencyconverterapp.presentataion.components.FxThemeToggleButton
 import com.example.currencyconverterapp.presentataion.components.FxStaggeredEntrance
 import com.example.currencyconverterapp.presentataion.components.fxLazyItemEntrance
 import com.example.currencyconverterapp.presentataion.components.fxPressScale
-import com.example.currencyconverterapp.ui.theme.FxBackground
+import com.example.currencyconverterapp.presentataion.components.rememberFxDimens
+import com.example.currencyconverterapp.ui.theme.FxBodyFont
 import com.example.currencyconverterapp.ui.theme.FxCardBorder
+import com.example.currencyconverterapp.ui.theme.FxError
+import com.example.currencyconverterapp.ui.theme.FxErrorBg
 import com.example.currencyconverterapp.ui.theme.FxGold
+import com.example.currencyconverterapp.ui.theme.FxMonoFont
 import com.example.currencyconverterapp.ui.theme.FxNavy
 import com.example.currencyconverterapp.ui.theme.FxSurface
 import com.example.currencyconverterapp.ui.theme.FxTextMuted
@@ -70,12 +77,6 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 import com.example.currencyconverterapp.viewmodel.FxViewModel
-
-private val FxClearBg = Color(0xFFFDE8E8)
-private val FxClearText = Color(0xFFE74C3C)
-
-private val bodyFont = FontFamily.SansSerif
-private val monoFont = FontFamily.Monospace
 
 private data class HistoryDisplayItem(
     val id: String,
@@ -113,7 +114,9 @@ private fun ConversionRecord.toDisplayItem(): HistoryDisplayItem {
 @Suppress("UNUSED_PARAMETER")
 fun History(navController: NavController, viewModel: FxViewModel) {
     val dimens = rememberHistoryDimens()
+    val fxDimens = rememberFxDimens()
     val fxState by viewModel.state.collectAsStateWithLifecycle()
+    val isDarkMode by viewModel.isDarkMode.collectAsStateWithLifecycle()
     val historyItems = remember(fxState.history) {
         fxState.history.map { it.toDisplayItem() }
     }
@@ -141,62 +144,70 @@ fun History(navController: NavController, viewModel: FxViewModel) {
         )
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(FxBackground)
-            .statusBarsPadding(),
-        contentPadding = PaddingValues(
-            start = dimens.horizontalPadding,
-            end = dimens.horizontalPadding,
-            top = dimens.horizontalPadding,
-            bottom = dimens.horizontalPadding
-        ),
-        verticalArrangement = Arrangement.spacedBy(if (dimens.compact) 10.dp else 12.dp)
-    ) {
-        item(key = "header") {
-            FxStaggeredEntrance(index = 0) {
-                HistoryHeader(
-                    dimens = dimens,
-                    conversionCount = historyItems.size,
-                    showClear = historyItems.isNotEmpty(),
-                    onClear = { showClearDialog = true }
-                )
-            }
-        }
-
-        item(key = "summary") {
-            AnimatedContent(
-                targetState = historyItems.isNotEmpty(),
-                transitionSpec = {
-                    fadeIn(tween(350, easing = FastOutSlowInEasing)) togetherWith
-                        fadeOut(tween(220))
-                },
-                label = "historySummary"
-            ) { hasItems ->
-                if (hasItems) {
-                    FxStaggeredEntrance(index = 1) {
-                        HistoryStatsRow(
-                            dimens = dimens,
-                            conversionCount = historyItems.size,
-                            lastTimestamp = lastTimestamp,
-                            totalVolume = totalVolume
-                        )
-                    }
-                } else {
-                    HistoryEmptyState(dimens = dimens)
+    FxScreenContainer(dimens = fxDimens) {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(
+                start = fxDimens.horizontalPadding,
+                end = fxDimens.horizontalPadding,
+                top = fxDimens.horizontalPadding,
+                bottom = fxDimens.horizontalPadding
+            ),
+            verticalArrangement = Arrangement.spacedBy(fxDimens.listSpacing)
+        ) {
+            item(key = "header") {
+                FxStaggeredEntrance(index = 0) {
+                    HistoryHeader(
+                        dimens = dimens,
+                        fxDimens = fxDimens,
+                        conversionCount = historyItems.size,
+                        isDarkMode = isDarkMode,
+                        showClear = historyItems.isNotEmpty(),
+                        onToggleTheme = { viewModel.toggleDarkMode() },
+                        onClear = { showClearDialog = true }
+                    )
                 }
             }
-        }
 
-        itemsIndexed(historyItems, key = { _, item -> item.id }) { index, item ->
-            HistoryItemCard(
-                item = item,
-                dimens = dimens,
-                modifier = Modifier
-                    .animateItem()
-                    .fxLazyItemEntrance(index)
-            )
+            item(key = "summary") {
+                AnimatedContent(
+                    targetState = historyItems.isNotEmpty(),
+                    transitionSpec = {
+                        fadeIn(tween(350, easing = FastOutSlowInEasing)) togetherWith
+                            fadeOut(tween(220))
+                    },
+                    label = "historySummary"
+                ) { hasItems ->
+                    if (hasItems) {
+                        FxStaggeredEntrance(index = 1) {
+                            HistoryStatsRow(
+                                dimens = dimens,
+                                conversionCount = historyItems.size,
+                                lastTimestamp = lastTimestamp,
+                                totalVolume = totalVolume
+                            )
+                        }
+                    } else {
+                        FxEmptyState(
+                            icon = Icons.Default.BarChart,
+                            title = "No conversions yet",
+                            subtitle = "Convert currencies to see them here",
+                            dimens = fxDimens
+                        )
+                    }
+                }
+            }
+
+            itemsIndexed(historyItems, key = { _, item -> item.id }) { index, item ->
+                HistoryItemCard(
+                    item = item,
+                    dimens = dimens,
+                    cardRadius = fxDimens.cardRadius,
+                    modifier = Modifier
+                        .animateItem()
+                        .fxLazyItemEntrance(index)
+                )
+            }
         }
     }
 }
@@ -204,8 +215,11 @@ fun History(navController: NavController, viewModel: FxViewModel) {
 @Composable
 private fun HistoryHeader(
     dimens: HistoryDimens,
+    fxDimens: com.example.currencyconverterapp.presentataion.components.FxDimens,
     conversionCount: Int,
+    isDarkMode: Boolean,
     showClear: Boolean,
+    onToggleTheme: () -> Unit,
     onClear: () -> Unit
 ) {
     Row(
@@ -219,7 +233,7 @@ private fun HistoryHeader(
                 fontSize = dimens.titleSize,
                 fontWeight = FontWeight.Bold,
                 color = FxNavy,
-                fontFamily = bodyFont,
+                fontFamily = FxBodyFont,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -227,48 +241,57 @@ private fun HistoryHeader(
                 text = "$conversionCount conversions",
                 fontSize = dimens.subtitleSize,
                 color = FxTextSecondary,
-                fontFamily = monoFont,
+                fontFamily = FxMonoFont,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
 
-        if (showClear) {
-            Spacer(modifier = Modifier.width(8.dp))
-            val clearInteraction = remember { MutableInteractionSource() }
-            Row(
-                modifier = Modifier
-                    .fxPressScale(clearInteraction, pressedScale = 0.94f)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(FxClearBg)
-                    .clickable(
-                        interactionSource = clearInteraction,
-                        indication = null,
-                        onClick = onClear
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (showClear) {
+                val clearInteraction = remember { MutableInteractionSource() }
+                Row(
+                    modifier = Modifier
+                        .fxPressScale(clearInteraction, pressedScale = 0.94f)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(FxErrorBg)
+                        .clickable(
+                            interactionSource = clearInteraction,
+                            indication = null,
+                            onClick = onClear
+                        )
+                        .padding(
+                            horizontal = dimens.clearPaddingH,
+                            vertical = dimens.clearPaddingV
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Clear history",
+                        tint = FxError,
+                        modifier = Modifier.size(dimens.clearIconSize)
                     )
-                    .padding(
-                        horizontal = dimens.clearPaddingH,
-                        vertical = dimens.clearPaddingV
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Clear history",
-                    tint = FxClearText,
-                    modifier = Modifier.size(dimens.clearIconSize)
-                )
-                Text(
-                    text = "CLEAR",
-                    fontSize = dimens.clearTextSize,
-                    fontWeight = FontWeight.Bold,
-                    color = FxClearText,
-                    letterSpacing = 0.4.sp,
-                    fontFamily = bodyFont,
-                    maxLines = 1
-                )
+                    Text(
+                        text = "CLEAR",
+                        fontSize = dimens.clearTextSize,
+                        fontWeight = FontWeight.Bold,
+                        color = FxError,
+                        letterSpacing = 0.4.sp,
+                        fontFamily = FxBodyFont,
+                        maxLines = 1
+                    )
+                }
             }
+            FxThemeToggleButton(
+                isDarkMode = isDarkMode,
+                onToggle = onToggleTheme,
+                size = fxDimens.iconButtonSize
+            )
         }
     }
 }
@@ -340,7 +363,7 @@ private fun HistoryStatCard(
             fontWeight = FontWeight.Bold,
             color = FxTextMuted,
             letterSpacing = 0.5.sp,
-            fontFamily = bodyFont,
+            fontFamily = FxBodyFont,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
@@ -351,7 +374,7 @@ private fun HistoryStatCard(
             fontSize = dimens.statValueSize,
             fontWeight = FontWeight.Bold,
             color = FxNavy,
-            fontFamily = bodyFont,
+            fontFamily = FxBodyFont,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
@@ -363,6 +386,7 @@ private fun HistoryStatCard(
 private fun HistoryItemCard(
     item: HistoryDisplayItem,
     dimens: HistoryDimens,
+    cardRadius: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier
 ) {
     val fromAmountText = "${item.fromSymbol}${formatAmount(item.fromAmount)}"
@@ -374,9 +398,9 @@ private fun HistoryItemCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(dimens.itemCardRadius))
+            .clip(RoundedCornerShape(cardRadius))
             .background(FxSurface)
-            .border(1.dp, FxCardBorder, RoundedCornerShape(dimens.itemCardRadius))
+            .border(1.dp, FxCardBorder, RoundedCornerShape(cardRadius))
             .padding(
                 horizontal = dimens.itemCardPaddingH,
                 vertical = dimens.itemCardPaddingV
@@ -391,7 +415,7 @@ private fun HistoryItemCard(
                 fontSize = dimens.countryCodeSize,
                 fontWeight = FontWeight.Bold,
                 color = FxNavy,
-                fontFamily = bodyFont,
+                fontFamily = FxBodyFont,
                 maxLines = 1,
                 modifier = Modifier.width(if (dimens.compact) 22.dp else 24.dp)
             )
@@ -407,7 +431,7 @@ private fun HistoryItemCard(
                 fontSize = dimens.countryCodeSize,
                 fontWeight = FontWeight.Bold,
                 color = FxNavy,
-                fontFamily = bodyFont,
+                fontFamily = FxBodyFont,
                 maxLines = 1
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -415,7 +439,7 @@ private fun HistoryItemCard(
                 text = timeAgo,
                 fontSize = dimens.metaSize,
                 color = FxTextSecondary,
-                fontFamily = bodyFont,
+                fontFamily = FxBodyFont,
                 maxLines = 1
             )
         }
@@ -431,7 +455,7 @@ private fun HistoryItemCard(
                 fontSize = dimens.amountSize,
                 fontWeight = FontWeight.Bold,
                 color = FxNavy,
-                fontFamily = monoFont,
+                fontFamily = FxMonoFont,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 softWrap = false,
@@ -442,7 +466,7 @@ private fun HistoryItemCard(
                 fontSize = dimens.amountSize,
                 fontWeight = FontWeight.Bold,
                 color = FxGold,
-                fontFamily = monoFont,
+                fontFamily = FxMonoFont,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 softWrap = false,
@@ -453,7 +477,7 @@ private fun HistoryItemCard(
                 text = rateText,
                 fontSize = dimens.rateSize,
                 color = FxTextMuted,
-                fontFamily = monoFont,
+                fontFamily = FxMonoFont,
                 maxLines = 1,
                 textAlign = TextAlign.End,
                 modifier = Modifier.width(if (dimens.compact) 64.dp else 72.dp)
@@ -467,7 +491,7 @@ private fun HistoryItemCard(
                 text = item.fromCurrencyCode,
                 fontSize = dimens.currencyCodeSize,
                 color = FxTextSecondary,
-                fontFamily = bodyFont,
+                fontFamily = FxBodyFont,
                 maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
@@ -475,40 +499,13 @@ private fun HistoryItemCard(
                 text = item.toCurrencyCode,
                 fontSize = dimens.currencyCodeSize,
                 color = FxTextSecondary,
-                fontFamily = bodyFont,
+                fontFamily = FxBodyFont,
                 maxLines = 1,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(if (dimens.compact) 64.dp else 72.dp))
         }
-    }
-}
-
-@Composable
-private fun HistoryEmptyState(dimens: HistoryDimens) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = if (dimens.compact) 40.dp else 56.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "No conversions yet",
-            fontSize = dimens.emptyTitleSize,
-            fontWeight = FontWeight.Bold,
-            color = FxNavy,
-            fontFamily = bodyFont,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "Convert currencies to see them here",
-            fontSize = dimens.emptySubtitleSize,
-            color = FxTextSecondary,
-            fontFamily = bodyFont,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
